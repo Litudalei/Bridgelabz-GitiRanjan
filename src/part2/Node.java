@@ -1,0 +1,10 @@
+package part2;
+class Node {
+    int key;
+    Node left, right;
+
+    public Node(int key) {
+        this.key = key;
+        left = right = null;
+    }
+}
