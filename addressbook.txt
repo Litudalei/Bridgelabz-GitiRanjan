@@ -1,0 +1,204 @@
+UseCase---1
+-----------------
+CREATE DATABASE address_book_service;
+USE address_book_service;
+CREATE TABLE address (
+    address_id INT AUTO_INCREMENT PRIMARY KEY,
+    person_id INT,
+    city VARCHAR(50),
+    state VARCHAR(50),
+    zip VARCHAR(10),
+    FOREIGN KEY (person_id) REFERENCES person(person_id)
+);
+-----------------------------
+CREATE TABLE contact_type (
+    type_id INT AUTO_INCREMENT PRIMARY KEY,
+    type_name VARCHAR(50) UNIQUE
+);
+INSERT INTO contact_type (type_name)
+VALUES ('Family'), ('Friends'), ('Profession');
+-----------------------------------------
+PERSON_CONTACT_TYPE (Many-to-Many)----------*********-------------------------------
+CREATE TABLE person_contact_type (
+    person_id INT,
+    type_id INT,
+    PRIMARY KEY (person_id, type_id),
+    FOREIGN KEY (person_id) REFERENCES person(person_id),
+    FOREIGN KEY (type_id) REFERENCES contact_type(type_id)
+);
+Insert Persons
+INSERT INTO person (first_name, last_name, phone, email)
+VALUES
+('Ravi', 'Kumar', '9876543210', 'ravi@gmail.com'),
+('Anita', 'Sharma', '9123456789', 'anita@gmail.com');
+Insert Addresses
+INSERT INTO address (person_id, city, state, zip)
+VALUES
+(1, 'Hyderabad', 'Telangana', '500081'),
+(2, 'Bangalore', 'Karnataka', '560001');
+Assign Contact Types
+INSERT INTO person_contact_type (person_id, type_id)
+VALUES
+(1, 1), -- Ravi → Family
+(1, 3), -- Ravi → Profession
+(2, 2); -- Anita → Friends
+View Complete Address Book-
+SELECT
+    p.first_name,
+    p.last_name,
+    p.phone,
+    p.email,
+    a.city,
+    a.state,
+    ct.type_name
+FROM person p
+JOIN address a ON p.person_id = a.person_id
+JOIN person_contact_type pct ON p.person_id = pct.person_id
+JOIN contact_type ct ON pct.type_id = ct.type_id;
+View Contacts by City------
+SELECT p.first_name, p.last_name
+FROM person p
+JOIN address a ON p.person_id = a.person_id
+WHERE a.city = 'Hyderabad';
+Count Contacts by Type-------------
+SELECT
+    ct.type_name,
+    COUNT(*) AS total_contacts
+FROM person_contact_type pct
+JOIN contact_type ct ON pct.type_id = ct.type_id
+GROUP BY ct.type_name;
+ useCase2------------***********------------
+Create Address Book Table--------
+CREATE TABLE address_book (
+    contact_id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    address VARCHAR(255),
+    city VARCHAR(50),
+    state VARCHAR(50),
+    zip VARCHAR(10),
+    phone_number VARCHAR(15),
+    email VARCHAR(100)
+);
+Insert Sample Records (Verification)--------------
+INSERT INTO address_book
+(first_name, last_name, address, city, state, zip, phone_number, email)
+VALUES
+('Ravi', 'Kumar', 'Ameerpet', 'Hyderabad', 'Telangana', '500016', '9876543210', 'ravi@gmail.com'),
+('Anita', 'Sharma', 'MG Road', 'Bangalore', 'Karnataka', '560001', '9123456789', 'anita@gmail.com');
+Retrieve All Address Book Contacts-------
+SELECT * FROM address_book;
+Use case------3
+INSERT INTO address_book
+(first_name, last_name, address, city, state, zip, phone_number, email)
+VALUES
+('Anil', 'Kumar', 'Madhapur', 'Hyderabad', 'Telangana', '500081', '9876501234', 'anil@gmail.com'),
+('Priya', 'Sharma', 'Indiranagar', 'Bangalore', 'Karnataka', '560038', '9123456789', 'priya@gmail.com');
+Use Case4---------------
+Edit Contact Using First Name + Last Name (Recommended)
+Example: Update Ravi Kumar’s details
+
+UPDATE address_book
+SET
+    address = 'Hitech City',
+    city = 'Hyderabad',
+    state = 'Telangana',
+    zip = '500081',
+    phone_number = '9000011111',
+    email = 'ravi.kumar@company.com'
+WHERE first_name = 'Ravi'
+  AND last_name = 'Kumar';
+Use Case5-----
+Example: Delete Ravi Kumar
+DELETE FROM address_book
+WHERE first_name = 'Ravi'
+  AND last_name = 'Kumar';
+Use Case6------
+Example: Get all persons from Hyderabad-------
+SELECT
+    first_name,
+    last_name,
+    phone_number,
+    email
+FROM address_book
+WHERE city = 'Hyderabad';
+------------------------
+Use Case ---7------
+Count Contacts by City-----
+SELECT
+    city,
+    COUNT(*) AS total_contacts
+FROM address_book
+GROUP BY city;
+Count Contacts by State------
+SELECT
+    state,
+    COUNT(*) AS total_contacts
+FROM address_book
+GROUP BY state;
+-------------------------------
+Use Case----8********
+SELECT
+    first_name,
+    last_name,
+    phone_number,
+    email
+FROM address_book
+WHERE city = 'Hyderabad'
+ORDER BY first_name ASC, last_name ASC;
+---------------------------------
+UseCase   9------------
+Alter Address Book Table (Add Name & Type)----
+ALTER TABLE address_book
+ADD address_book_name VARCHAR(50) NOT NULL,
+ADD address_book_type VARCHAR(50) NOT NULL;
+   ----------------------------------------
+UseCase 10------------
+Count Contacts by Type-----
+SELECT
+    address_book_type,
+    COUNT(*) AS total_contacts
+FROM address_book
+GROUP BY address_book_type;
+ UseCase-11-------
+CREATE TABLE person_contact_type (
+    person_id INT,
+    type_id INT,
+    PRIMARY KEY (person_id, type_id),
+    FOREIGN KEY (person_id) REFERENCES person(person_id),
+    FOREIGN KEY (type_id) REFERENCES contact_type(type_id)
+);
+UC: Add Person to BOTH Friend and Family------
+INSERT INTO person (first_name, last_name, phone, email)
+VALUES ('Ravi', 'Kumar', '9876543210', 'ravi@gmail.com');
+-------------------
+UseCase12------
+ER Diagram ---
+PERSON
+---------
+person_id (PK)
+first_name
+last_name
+phone (multi-valued)
+email (multi-valued)
+     |
+     | 1
+     |
+ADDRESS
+---------
+address_id (PK)
+person_id (FK)
+address (composite)
+city
+state
+zip
+
+
+PERSON      M        N      CONTACT_TYPE
+--------- <------ PERSON_CONTACT_TYPE ------> ----------
+person_id (PK)        person_id (PK, FK)       type_id (PK)
+                      type_id (PK, FK)          type_name
+    -----------------------------------------------------------
+UseCase13--------
+
+

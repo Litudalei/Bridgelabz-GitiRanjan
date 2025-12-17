@@ -1,0 +1,480 @@
+Case-1------------
+
+mysql> show databases;
++----------------------+
+| Database             |
++----------------------+
+| address_book_service |
+| flipkart             |
+| hibernatedatabase    |
+| information_schema   |
+| mysql                |
+| payroll_service      |
+| performance_schema   |
++----------------------+
+7 rows in set (0.00 sec)
+
+mysql> use payroll_service;
+Database changed
+mysql>
+UC2-----------------------------
+Ability to create a employee payroll table
+in the payroll service database to
+manage employee payrolls
+mysql> show tables;
+Empty set (0.00 sec)
+
+mysql> CREATE TABLE employee_payroll (
+    ->     id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL,
+    ->     salary DOUBLE NOT NULL,
+    ->     start_date DATE NOT NULL
+    -> );
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> show tables;
++---------------------------+
+| Tables_in_payroll_service |
++---------------------------+
+| employee_payroll          |
++---------------------------+
+1 row in set (0.00 sec)
+
+mysql>
+Case-3------------
+mysql> INSERT INTO employee_payroll (name, salary, start_date)
+    -> VALUES
+    -> ('Anita Sharma', 42000, '2022-03-10'),
+    -> ('Suresh Reddy', 50000, '2021-11-25'),
+    -> ('Neha Verma', 38000, '2024-01-05');
+Query OK, 3 rows affected (0.01 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+Case-4-------------------
+mysql> SELECT * FROM employee_payroll;
++----+--------------+--------+------------+
+| id | name         | salary | start_date |
++----+--------------+--------+------------+
+|  1 | Anita Sharma |  42000 | 2022-03-10 |
+|  2 | Suresh Reddy |  50000 | 2021-11-25 |
+|  3 | Neha Verma   |  38000 | 2024-01-05 |
++----+--------------+--------+------------+
+3 rows in set (0.00 s)
+Case--5----------
+SELECT name, salary
+FROM employee_payroll
+WHERE name = 'Anita sharma';
+| name         | salary |
++--------------+--------+
+| Anita Sharma |  42000 |
+
+mysql> SELECT name, salary, start_date
+    -> FROM employee_payroll
+    -> WHERE start_date BETWEEN
+    ->       CAST('2018-01-01' AS DATE)
+    ->       AND DATE(NOW());
++--------------+--------+------------+
+| name         | salary | start_date |
++--------------+--------+------------+
+| Anita Sharma |  42000 | 2022-03-10 |
+| Suresh Reddy |  50000 | 2021-11-25 |
+| Neha Verma   |  38000 | 2024-01-05 |
++--------------+--------+------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT COUNT(*)
+    -> FROM employee_payroll
+    -> WHERE start_date >= '2018-01-01';
++----------+
+| COUNT(*) |
++----------+
+|        3 |
++----------+
+1 row in set (0.00 sec)
+Case---6----------
+mysql> ALTER TABLE employee_payroll
+    -> ADD gender CHAR(1) AFTER name;
+Query OK, 0 rows affected (0.01 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> DESCRIBE employee_payroll;
++------------+--------------+------+-----+---------+----------------+
+| Field      | Type         | Null | Key | Default | Extra          |
++------------+--------------+------+-----+---------+----------------+
+| id         | int          | NO   | PRI | NULL    | auto_increment |
+| name       | varchar(100) | NO   |     | NULL    |                |
+| gender     | char(1)      | YES  |     | NULL    |                |
+| salary     | double       | NO   |     | NULL    |                |
+| start_date | date         | NO   |     | NULL    |                |
++------------+--------------+------+-----+---------+----------------+
+5 rows in set (0.00 sec)
+mysql> UPDATE employee_payroll
+    -> SET gender = 'M'
+    -> WHERE name = 'SureshReddy';
+Query OK, 0 rows affected (0.00 sec)
+Rows matched: 0  Changed: 0  Warnings: 0
+
+mysql> UPDATE employee_payroll
+    -> SET gender = 'F'
+    -> WHERE name = 'Anita Sharma' OR name = 'Neha Verma';
+Query OK, 2 rows affected (0.00 sec)
+Rows matched: 2  Changed: 2  Warnings: 0
+
+mysql> SELECT name, gender
+    -> FROM employee_payroll;
++--------------+--------+
+| name         | gender |
++--------------+--------+
+| Anita Sharma | F      |
+| Suresh Reddy | NULL   |
+| Neha Verma   | F      |
++--------------+--------+
+3 rows in set (0.00 sec)
+
+mysql> ALTER TABLE employee_payroll
+    -> MODIFY gender CHAR(1) CHECK (gender IN ('M','F'));
+Query OK, 3 rows affected (0.04 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+Case---7-----
+mysql> SELECT
+    ->     gender,
+    ->     COUNT(*) AS total_employees
+    -> FROM employee_payroll
+    -> GROUP BY gender;
++--------+-----------------+
+| gender | total_employees |
++--------+-----------------+
+| F      |               2 |
+| m      |               1 |
++--------+-----------------+
+2 rows in set (0.00 sec)
+mysql> SELECT
+    ->     gender,
+    ->     SUM(salary) AS total_salary
+    -> FROM employee_payroll
+    -> GROUP BY gender;
++--------+--------------+
+| gender | total_salary |
++--------+--------------+
+| F      |        80000 |
+| m      |        50000 |
++--------+--------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT
+    ->     gender,
+    ->     AVG(salary) AS average_salary
+    -> FROM employee_payroll
+    -> GROUP BY gender;
++--------+----------------+
+| gender | average_salary |
++--------+----------------+
+| F      |          40000 |
+| m      |          50000 |
++--------+----------------+
+2 rows in set (0.00 sec)
+mysql> SELECT
+    ->     gender,
+    ->     MAX(salary) AS maximum_salary
+    -> FROM employee_payroll
+    -> GROUP BY gender;
++--------+----------------+
+| gender | maximum_salary |
++--------+----------------+
+| F      |          42000 |
+| m      |          50000 |
++--------+----------------+
+2 rows in set (0.00 sec)
+mysql> SELECT
+    ->     gender,
+    ->     MIN(salary) AS minimum_salary
+    -> FROM employee_payroll
+    -> GROUP BY gender;
++--------+----------------+
+| gender | minimum_salary |
++--------+----------------+
+| F      |          38000 |
+| m      |          50000 |
++--------+----------------+
+2 rows in set (0.00 sec)
+mysql> SELECT
+    ->     gender,
+    ->     COUNT(*)      AS total_employees,
+    ->     SUM(salary)   AS total_salary,
+    ->     AVG(salary)   AS average_salary,
+    ->     MIN(salary)   AS minimum_salary,
+    ->     MAX(salary)   AS maximum_salary
+    -> FROM employee_payroll
+    -> GROUP BY gender;
++--------+-----------------+--------------+----------------+----------------+----------------+
+| gender | total_employees | total_salary | average_salary | minimum_salary | maximum_salary |
++--------+-----------------+--------------+----------------+----------------+----------------+
+| F      |               2 |        80000 |          40000 |          38000 |          42000 |
+| m      |               1 |        50000 |          50000 |          50000 |          50000 |
++--------+-----------------+--------------+----------------+----------------+----------------+
+2 rows in set (0.00 sec)
+mysql> SELECT
+    ->     gender,
+    ->     SUM(salary) AS total_salary
+    -> FROM employee_payroll
+    -> WHERE gender = 'F'
+    -> GROUP BY gender;
++--------+--------------+
+| gender | total_salary |
++--------+--------------+
+| F      |        80000 |
++--------+--------------+
+1 row in set (0.00 sec)
+usecase8-----------------
+
+mysql> alter table employee_payroll add phone varchar(20);
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> alter table employee_payroll add address varchar(100) not null;
+Query OK, 0 rows affected (0.01 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> alter table employee_payroll add department varchar(100) not null;
+Query OK, 0 rows affected (0.01 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+mysql> SELECT
+    ->     COLUMN_NAME,
+    ->     IS_NULLABLE,
+    ->     COLUMN_DEFAULT
+    -> FROM INFORMATION_SCHEMA.COLUMNS
+    -> WHERE TABLE_NAME = 'employee_payroll';
++-------------+-------------+----------------+
+| COLUMN_NAME | IS_NULLABLE | COLUMN_DEFAULT |
++-------------+-------------+----------------+
+| id          | NO          | NULL           |
+| name        | NO          | NULL           |
+| gender      | YES         | NULL           |
+| salary      | NO          | NULL           |
+| start_date  | NO          | NULL           |
+| phone       | YES         | NULL           |
+| address     | NO          | NULL           |
+| department  | NO          | NULL           |
++-------------+-------------+----------------+
+8 rows in set (0.00 sec)
+UseCase9------------------
+mysql> alter table employee_payroll add basic_pay decimal(10,2) not null;
+Query OK, 0 rows affected (0.01 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> alter table employee_payroll add deductions not null;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'not null' at line 1
+mysql> alter table employee_payroll add deductions decimal(10,2) not null;
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> alter table employee_payroll add taxable_pay decimal(10,2) not null;
+Query OK, 0 rows affected (0.01 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> alter table employee_payroll add income_tax decimal(10,2) not null;
+Query OK, 0 rows affected (0.01 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> alter table employee_payroll add net_pay decimal(10,2) not null;
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+mysql> UPDATE employee_payroll
+    -> SET
+    ->     taxable_pay = basic_pay - deductions,
+    ->     net_pay     = (basic_pay - deductions) - income_tax;
+Query OK, 0 rows affected (0.00 sec)
+INSERT INTO employee_payroll
+(name, gender, department, basic_pay, deductions, income_tax)
+VALUES
+('Ramesh', 'M', 'IT', 50000, 5000, 4500);
+UseCASE10==================
+
+CREATE TABLE employee (
+    emp_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    gender CHAR(1),
+    phone VARCHAR(15),
+    `address` VARCHAR(255) DEFAULT 'Not Provided'
+);
+
+CREATE TABLE payroll (
+    emp_id INT PRIMARY KEY,
+    basic_pay DECIMAL(10,2),
+    deductions DECIMAL(10,2),
+    income_tax DECIMAL(10,2),
+    FOREIGN KEY (emp_id) REFERENCES employee(emp_id)
+);
+CREATE TABLE department (
+    dept_id INT AUTO_INCREMENT PRIMARY KEY,
+    dept_name VARCHAR(100) NOT NULL UNIQUE
+);
+INSERT INTO department (dept_name)
+VALUES ('Sales'), ('Marketing');
+
+CREATE TABLE employee_department (
+    emp_id INT,
+    dept_id INT,
+    PRIMARY KEY (emp_id, dept_id),
+    FOREIGN KEY (emp_id) REFERENCES employee(emp_id),
+    FOREIGN KEY (dept_id) REFERENCES department(dept_id)
+);
+INSERT INTO employee (name, gender)
+VALUES ('Terissa', 'F');
+
+INSERT INTO payroll
+(emp_id, basic_pay, deductions, income_tax)
+VALUES
+(1, 60000, 5000, 6000);
+------------
+INSERT INTO employee_department (emp_id, dept_id)
+VALUES
+(1, 1), -- Sales
+(1, 2); -- Marketing
+------------------
+SELECT
+    e.emp_id,
+    e.name,
+    d.dept_name,
+    p.basic_pay,
+    (p.basic_pay - p.deductions - p.income_tax) AS net_pay
+FROM employee e
+JOIN payroll p ON e.emp_id = p.emp_id
+JOIN employee_department ed ON e.emp_id = ed.emp_id
+JOIN department d ON ed.dept_id = d.dept_id
+WHERE e.name = 'Terissa';
+ CASE10=================================
+EMPLOYEE
+---------
+emp_id (PK)
+name (composite)
+gender
+phone (multi-valued)
+address (composite)
+     |
+     | 1
+     |
+PAYROLL
+---------
+emp_id (PK, FK)
+basic_pay
+deductions
+income_tax
+taxable_pay (derived)
+net_pay (derived)
+
+
+EMPLOYEE      M        N      DEPARTMENT
+--------- <-------- EMPLOYEE_DEPARTMENT --------> ---------
+emp_id (PK)           emp_id (PK, FK)             dept_id (PK)
+                      dept_id (PK, FK)             dept_name
+---------------------------------------------------------------------------------------------------
+USECASE11********************
+CREATE TABLE employee (
+    emp_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    gender CHAR(1),
+    phone VARCHAR(15),
+    `address` VARCHAR(255) DEFAULT 'Not Provided'
+);
+CREATE TABLE payroll (
+    emp_id INT PRIMARY KEY,
+    basic_pay DECIMAL(10,2) NOT NULL,
+    deductions DECIMAL(10,2) NOT NULL,
+    income_tax DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (emp_id) REFERENCES employee(emp_id)
+);
+CREATE TABLE department (
+    dept_id INT AUTO_INCREMENT PRIMARY KEY,
+    dept_name VARCHAR(100) NOT NULL UNIQUE
+);
+INSERT INTO department (dept_name)
+VALUES ('Sales'), ('Marketing'), ('HR'), ('IT');
+
+CREATE TABLE employee_department (
+    emp_id INT,
+    dept_id INT,
+    PRIMARY KEY (emp_id, dept_id),
+    FOREIGN KEY (emp_id) REFERENCES employee(emp_id),
+    FOREIGN KEY (dept_id) REFERENCES department(dept_id)
+);
+INSERT INTO employee (name, gender)
+VALUES ('Terissa', 'F');
+
+INSERT INTO payroll
+(emp_id, basic_pay, deductions, income_tax)
+VALUES
+(1, 60000, 5000, 6000);
+INSERT INTO employee_department (emp_id, dept_id)
+VALUES
+(1, 1),  -- Sales
+(1, 2);  -- Marketing
+SELECT
+    e.emp_id,
+    e.name,
+    d.dept_name,
+    p.basic_pay,
+    (p.basic_pay - p.deductions) AS taxable_pay,
+    (p.basic_pay - p.deductions - p.income_tax) AS net_pay
+FROM employee e
+JOIN payroll p ON e.emp_id = p.emp_id
+JOIN employee_department ed ON e.emp_id = ed.emp_id
+JOIN department d ON ed.dept_id = d.dept_id
+WHERE e.name = 'Terissa';
+
+UPDATE payroll
+SET basic_pay = 65000
+WHERE emp_id = 1;
+----------------------------------------------------------------------------
+USECASE12------------------
+UC-4.1 → Salary of a Particular Employee (Bill)
+SELECT
+    e.emp_id,
+    e.name,
+    p.basic_pay,
+    p.deductions,
+    p.income_tax,
+    (p.basic_pay - p.deductions) AS taxable_pay,
+    (p.basic_pay - p.deductions - p.income_tax) AS net_pay
+FROM employee e
+JOIN payroll p ON e.emp_id = p.emp_id
+WHERE e.name = 'Bill';
+
+UC-4.2 → Employees Joined Between Date Range
+SELECT
+    e.emp_id,
+    e.name,
+    e.start_date,
+    p.basic_pay
+FROM employee e
+JOIN payroll p ON e.emp_id = p.emp_id
+WHERE e.start_date BETWEEN '2023-01-01' AND '2023-12-31';
+UC-5 → Gender-wise Salary Analysis
+SELECT
+    e.gender,
+    COUNT(*) AS employee_count,
+    SUM(p.basic_pay) AS total_salary,
+    AVG(p.basic_pay) AS average_salary,
+    MIN(p.basic_pay) AS minimum_salary,
+    MAX(p.basic_pay) AS maximum_salary
+FROM employee e
+JOIN payroll p ON e.emp_id = p.emp_id
+GROUP BY e.gender;
+UC-7 → Employee with Multiple Departments
+SELECT
+    e.emp_id,
+    e.name,
+    d.dept_name,
+    p.basic_pay,
+    (p.basic_pay - p.deductions - p.income_tax) AS net_pay
+FROM employee e
+JOIN payroll p ON e.emp_id = p.emp_id
+JOIN employee_department ed ON e.emp_id = ed.emp_id
+JOIN department d ON ed.dept_id = d.dept_id
+WHERE e.name = 'Terissa';
+UC-7 Salary Update Validation
+UPDATE payroll
+SET basic_pay = 65000
+WHERE emp_id = 1;
+
+Section --3 ado.net------------
+
